@@ -1,7 +1,9 @@
 # TÀI LIỆU BÀN GIAO DỰ ÁN (PROJECT HANDOFF)
 **Tên dự án:** Cân Bằng Tủ Rack 3D — *Data Center Master*  
 **Đơn vị:** VDCIM — Triển lãm Quốc phòng Quốc tế Việt Nam (*Vietnam International Defence Expo 2026*)  
-**Nền tảng hỗ trợ:** Web Online (GitHub Pages / Mọi trình duyệt hiện đại) & Kiosk Cảm Ứng Offline Windows (`.exe`)
+**Nền tảng hỗ trợ:** Web Online (GitHub Pages / Mọi trình duyệt hiện đại) & Kiosk Cảm Ứng Offline Windows (`.exe`)  
+**Repository GitHub:** https://github.com/minhhienloc2025-droid/Datacentermaster  
+**Link chơi trực tuyến qua Internet:** https://minhhienloc2025-droid.github.io/Datacentermaster/
 
 ---
 
