@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D UI/UX Design System & Interactive Prototype — Cân Bằng Tủ Rack (Data Center Master)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <script src="./vendor/three.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--color-background);
+      color: var(--color-foreground);
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-base);
+      line-height: 1.5;
+      min-height: 100dvh;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === PREVIEW SWITCHER BAR === */
+    .preview-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-2) var(--space-5);
+      background: var(--color-surface-void);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      flex-wrap: wrap;
+    }
+
+    .switcher-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .vdcim-pill {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 800;
+      font-size: var(--primitive-text-xs);
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+      text-transform: uppercase;
+    }
+
+    .switcher-title {
+      font-size: var(--primitive-text-sm);
+      font-weight: 600;
+      color: var(--color-subtle-foreground);
+    }
+
+    .switcher-tabs {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .sw-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 40px;
+      padding: 0 var(--space-4);
+      background: var(--color-card);
+      color: var(--color-muted-foreground);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--duration-instant), color var(--duration-instant), border-color var(--duration-instant);
+    }
+
+    .sw-tab:hover {
+      background: var(--color-card-hover);
+      color: var(--color-foreground);
+    }
+
+    .sw-tab.active {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
+    .sw-tab:focus-visible, button:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       VIEW 1: MAIN GAMEPLAY CONSOLE (40% 3D WebGL Rack / 60% Catalog)
+       ===================================================================== */
+    .kiosk-stage {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 57px);
+      min-height: 760px;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(6, 182, 212, 0.09), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(227, 6, 19, 0.06), transparent 45%),
+        var(--color-background);
+    }
+
+    .hud-bar {
+      height: var(--hud-height);
+      background: var(--hud-bg);
+      border-bottom: 1px solid var(--color-border);
+      display: grid;
+      grid-template-columns: 1.55fr auto 1fr;
+      align-items: center;
+      padding: 0 var(--space-5);
+      gap: var(--space-4);
+    }
+
+    .telemetry-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .target-box {
+      background: var(--color-card-elevated);
+      border: 1px solid var(--color-border-hud);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3);
+      min-width: 148px;
+    }
+
+    .metric-label {
+      font-size: var(--primitive-text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-muted-foreground);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .target-value {
+      font-size: var(--primitive-text-xl);
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    .meters-stack {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: var(--space-4);
+      min-width: 360px;
+    }
+
+    .meter-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: var(--primitive-text-sm);
+    }
+
+    .meter-track {
+      height: 14px;
+      background: var(--color-surface-void);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 2px;
+      transition: transform var(--duration-normal) var(--ease-out-expo), background-color var(--duration-fast);
+      transform-origin: left center;
+    }
+
+    .meter-fill.power-safe {
+      background: linear-gradient(90deg, var(--color-success), var(--color-warning));
+    }
+
+    .meter-fill.power-overload {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--color-destructive),
+        var(--color-destructive) 10px,
+        #B91C1C 10px,
+        #B91C1C 20px
+      );
+    }
+
+    .meter-fill.airflow {
+      background: linear-gradient(90deg, #0284C7, var(--color-accent));
+    }
+
+    .timer-pod {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--color-surface-void);
+      border: 1px solid var(--color-border);
+      padding: var(--space-2) var(--space-5);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .timer-digits {
+      font-size: var(--primitive-text-3xl);
+      font-weight: 700;
+      color: var(--color-card-foreground);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .hud-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .btn-kiosk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: var(--hit-target-kiosk);
+      padding: 0 var(--space-4);
+      border-radius: var(--btn-radius);
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-base);
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform var(--duration-instant), background var(--duration-fast), opacity var(--duration-fast), box-shadow var(--duration-fast);
+    }
+
+    .btn-kiosk:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-subtle-foreground);
+      border-color: var(--color-border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--color-card-hover);
+      color: var(--color-card-foreground);
+    }
+
+    .btn-submit {
+      background: var(--color-success);
+      color: var(--color-on-success);
+      box-shadow: var(--glow-success);
+      min-width: 190px;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--color-success-bright);
+    }
+
+    .btn-submit:disabled {
+      background: var(--color-muted);
+      color: var(--color-muted-foreground);
+      border-color: var(--color-border);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    /* Main Split Workspace: 42% 3D Rack Stage / 58% Vault */
+    .gameplay-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 42% 58%;
+      min-height: 0;
+    }
+
+    /* === LEFT 42%: 3D WEBGL RACK STAGE === */
+    .rack-zone {
+      padding: var(--space-3) var(--space-4);
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      background:
+        radial-gradient(ellipse at 50% 55%, rgba(14, 165, 233, 0.12), rgba(5, 8, 16, 0.92) 72%);
+      min-height: 0;
+      position: relative;
+    }
+
+    .rack-status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      z-index: 10;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: var(--primitive-text-sm);
+      font-weight: 700;
+    }
+
+    .status-pill.ok {
+      background: var(--color-success-bg);
+      color: var(--color-success-bright);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .status-pill.overload {
+      background: var(--color-destructive-bg);
+      color: #FCA5A5;
+      border: 1px solid var(--color-destructive);
+      box-shadow: var(--glow-danger);
+    }
+
+    .stage-3d-wrap {
+      flex: 1;
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-subtle);
+      background: radial-gradient(circle at 50% 35%, #131F35 0%, #050810 80%);
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    .stage-3d-wrap.is-overloaded {
+      border-color: var(--color-destructive);
+      box-shadow: inset 0 0 36px rgba(239, 68, 68, 0.32), var(--glow-danger);
+    }
+
+    #rack3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Floating Camera & Hint Controls over 3D Stage */
+    .cam-toolbar {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .cam-group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--color-border);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .cam-btn {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-subtle-foreground);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cam-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    .hover-3d-tooltip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(5, 8, 16, 0.9);
+      border: 1px solid var(--color-border-hud);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--color-foreground);
+      pointer-events: none;
+      max-width: 92%;
+    }
+
+    /* === RIGHT 58%: EQUIPMENT VAULT + QUICK DOCK === */
+    .catalog-zone {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--color-card);
+    }
+
+    .category-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: var(--hud-bg);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .cat-tab {
+      min-height: var(--tab-height);
+      background: var(--color-card-elevated);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--color-subtle-foreground);
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-sm);
+      font-weight: 700;
+      transition: background var(--duration-instant), border-color var(--duration-instant);
+    }
+
+    .cat-tab.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--color-accent);
+      color: var(--color-card-foreground);
+    }
+
+    .catalog-scroll {
+      flex: 1;
+      padding: var(--space-4);
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3);
+      align-content: start;
+    }
+
+    .device-card {
+      background: var(--device-card-bg);
+      border: 1px solid var(--device-card-border);
+      border-radius: var(--device-card-radius);
+      padding: var(--device-card-padding);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--duration-instant), background var(--duration-instant);
+    }
+
+    .device-card:hover {
+      border-color: var(--color-accent);
+      background: var(--color-card-hover);
+    }
+
+    /* Isometric 3D Box Preview on Catalog Cards */
+    .device-3d-thumb {
+      height: 74px;
+      background: radial-gradient(circle at 50% 45%, #1E293B, #090D16);
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 420px;
+      overflow: hidden;
+    }
+
+    .iso-chassis {
+      width: 78%;
+      height: 40px;
+      position: relative;
+      transform: rotateX(14deg) rotateY(-18deg);
+      transform-style: preserve-3d;
+      border-radius: 2px;
+      box-shadow: -12px 12px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .iso-front {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--accent-bezel, #38BDF8);
+      background: var(--bg-bezel, #111827);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    .iso-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 14px;
+      top: -14px;
+      background: linear-gradient(180deg, #475569, #334155);
+      transform-origin: bottom;
+      transform: rotateX(90deg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .iso-side {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      right: -14px;
+      background: #1E293B;
+      transform-origin: left;
+      transform: rotateY(90deg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .device-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .device-meta { min-width: 0; }
+
+    .device-name {
+      font-size: var(--primitive-text-base);
+      font-weight: 700;
+      color: var(--color-card-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .spec-chip {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .chip-u { background: rgba(148, 163, 184, 0.16); color: var(--color-foreground); }
+    .chip-kw { background: rgba(251, 191, 36, 0.16); color: var(--color-warning); }
+
+    .btn-quick-mount {
+      min-width: 92px;
+      min-height: var(--hit-target-min);
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--color-accent);
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-quick-mount:hover {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+
+    .quick-dock {
+      height: var(--quick-dock-height);
+      background: var(--hud-bg);
+      border-top: 1px solid var(--color-border);
+      padding: 0 var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .dock-label {
+      font-size: var(--primitive-text-sm);
+      font-weight: 700;
+      color: var(--color-accent);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .dock-buttons { display: flex; gap: var(--space-2); }
+
+    .btn-dock-item {
+      min-height: var(--hit-target-min);
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--color-success-bright);
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dock-item:hover {
+      background: var(--color-success);
+      color: var(--color-on-success);
+    }
+
+    /* =====================================================================
+       OTHER TABS (ATTRACT, RESULT, TOKENS)
+       ===================================================================== */
+    .showcase-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6);
+      display: grid;
+      gap: var(--space-8);
+    }
+
+    .attract-card {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(227, 6, 19, 0.18), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.14), transparent 50%),
+        var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-10);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    .hero-h1 {
+      font-size: var(--primitive-text-4xl);
+      font-weight: 800;
+      line-height: 1.12;
+      text-wrap: balance;
+      margin: var(--space-4) 0;
+    }
+
+    .cta-attract {
+      min-height: 70px;
+      padding: 0 var(--space-8);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border: none;
+      border-radius: var(--radius-lg);
+      font-family: var(--font-body);
+      font-size: var(--primitive-text-xl);
+      font-weight: 800;
+      box-shadow: var(--glow-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-5);
+    }
+
+    .rule-box {
+      background: var(--color-card-elevated);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+    }
+
+    .result-shell {
+      background: var(--color-card);
+      border: 1px solid var(--color-border-hud);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    .score-ring {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--color-success-bright) 0% 94%, var(--color-muted) 94% 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--glow-success);
+    }
+
+    .score-ring-inner {
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      background: var(--color-surface-void);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift-ticket {
+      margin-top: var(--space-5);
+      background: var(--color-surface-void);
+      border: 2px dashed var(--color-warning);
+      border-radius: var(--radius-md);
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .swatch-item {
+      background: var(--color-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .swatch-color { height: 68px; }
+    .swatch-meta { padding: var(--space-3); font-size: var(--primitive-text-sm); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP INSPECTOR SWITCHER -->
+  <header class="preview-switcher">
+    <div class="switcher-brand">
+      <span class="vdcim-pill">VDCIM × THREE.JS 3D</span>
+      <span class="switcher-title">3D Rack &amp; 3D Server Prototype — Bấm [+ LẮP], chạm máy 3D để gỡ, hoặc kéo xoay tủ 3D!</span>
+    </div>
+    <nav class="switcher-tabs" aria-label="Chế độ xem thiết kế">
+      <button type="button" class="sw-tab active" data-target="view-gameplay">1. Màn Chơi 3D Rack (Tương tác thật)</button>
+      <button type="button" class="sw-tab" data-target="view-attract">2. Màn Chờ &amp; Pop-up Luật Chơi</button>
+      <button type="button" class="sw-tab" data-target="view-result">3. Màn Kết Quả &amp; Vé Đổi Quà</button>
+      <button type="button" class="sw-tab" data-target="view-tokens">4. Hệ Token &amp; Chuẩn Three.js</button>
+    </nav>
+  </header>
+
+  <!-- =======================================================================
+       TAB 1: LIVE 3D WEBGL GAMEPLAY CONSOLE
+       ======================================================================= -->
+  <section id="view-gameplay" class="view-panel active">
+    <div class="kiosk-stage">
+      <!-- TOP TELEMETRY COMMAND BAR -->
+      <div class="hud-bar">
+        <div class="telemetry-cluster">
+          <div class="target-box">
+            <div class="metric-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Mục tiêu Tủ
+            </div>
+            <div class="target-value tabular">30.0 kW</div>
+          </div>
+
+          <div class="meters-stack">
+            <div class="meter-card">
+              <div class="meter-top">
+                <span class="metric-label">Công suất điện (Max 6.0đ)</span>
+                <strong id="hud-power-text" class="tabular" style="color: var(--color-warning);">23.3 / 30.0 kW (77.7%)</strong>
+              </div>
+              <div class="meter-track">
+                <div id="hud-power-bar" class="meter-fill power-safe" style="transform: scaleX(0.777);"></div>
+              </div>
+            </div>
+
+            <div class="meter-card">
+              <div class="meter-top">
+                <span class="metric-label">Kín luồng gió 22U (Max 4.0đ)</span>
+                <strong id="hud-air-text" class="tabular" style="color: var(--color-accent);">20 / 22U (90.9%)</strong>
+              </div>
+              <div class="meter-track">
+                <div id="hud-air-bar" class="meter-fill airflow" style="transform: scaleX(0.909);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-pod" aria-label="Thời gian còn lại">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M10 2h4"/>
+          </svg>
+          <span class="timer-digits tabular">00:38</span>
+        </div>
+
+        <div class="hud-actions">
+          <button type="button" id="btn-reset-rack" class="btn-kiosk btn-ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset Tủ
+          </button>
+          <button type="button" id="btn-finish-demo" class="btn-kiosk btn-submit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            <span id="btn-finish-label">HOÀN THÀNH (8.3đ)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 42% 3D RACK / 58% CATALOG -->
+      <div class="gameplay-split">
+        <!-- LEFT: REAL-TIME THREE.JS 3D RACK & 3D CHASSIS -->
+        <div class="rack-zone">
+          <div class="rack-status-strip">
+            <div id="rack-status-badge" class="status-pill ok" role="status">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+              <span id="rack-status-msg">Tủ 3D ổn định — Kéo xoay tủ hoặc chạm máy 3D để rút khỏi rail!</span>
+            </div>
+          </div>
+
+          <div id="stage-3d-container" class="stage-3d-wrap">
+            <canvas id="rack3d-canvas" role="img" aria-label="Mô hình 3D Tủ Rack 22U và các máy chủ gắn trong tủ"></canvas>
+
+            <div id="hover-3d-info" class="hover-3d-tooltip tabular">
+              Di chuột / chạm vào thiết bị 3D trong tủ để xem thông số &amp; gỡ khỏi thanh rail
+            </div>
+
+            <div class="cam-toolbar">
+              <div class="cam-group" role="group" aria-label="Góc camera 3D">
+                <button type="button" class="cam-btn active" data-cam="iso">Góc 3D Nghiêng</button>
+                <button type="button" class="cam-btn" data-cam="front">Chính diện</button>
+                <button type="button" class="cam-btn" data-cam="side">Góc Sâu Thân Máy</button>
+              </div>
+              <div class="cam-group">
+                <button type="button" id="btn-auto-spin" class="cam-btn">Tự xoay 3D: Tắt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: 5-CATEGORY CATALOG WITH 3D ISOMETRIC CARDS -->
+        <div class="catalog-zone">
+          <div class="category-tabs" role="tablist">
+            <button type="button" class="cat-tab active" data-cat="ai">
+              <span>1. AI &amp; GPU</span>
+              <span class="tabular" style="font-size: 11px; color: var(--cat-ai-gpu);">3.2–14.3 kW</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="compute">
+              <span>2. Compute</span>
+              <span class="tabular" style="font-size: 11px; color: var(--cat-compute);">0.7–1.5 kW</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="storage">
+              <span>3. Storage</span>
+              <span class="tabular" style="font-size: 11px; color: var(--cat-storage);">0.5–2.8 kW</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="network">
+              <span>4. Network</span>
+              <span class="tabular" style="font-size: 11px; color: var(--cat-network);">0.2–8.0 kW</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="aux">
+              <span>5. Phụ trợ</span>
+              <span class="tabular" style="font-size: 11px; color: var(--cat-auxiliary);">UPS &amp; Che gió</span>
+            </button>
+          </div>
+
+          <div id="catalog-grid" class="catalog-scroll"></div>
+
+          <div class="quick-dock">
+            <div class="dock-label">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              Lắp nhanh Tấm che gió 3D (0 kW):
+            </div>
+            <div class="dock-buttons">
+              <button type="button" class="btn-dock-item" data-quick="blank1u">+ Blanking 1U (0 kW)</button>
+              <button type="button" class="btn-dock-item" data-quick="blank2u">+ Blanking 2U (0 kW)</button>
+              <button type="button" class="btn-dock-item" data-quick="patch1u">+ Patch Panel 1U (0 kW)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ATTRACT & RULES -->
+  <section id="view-attract" class="view-panel">
+    <div class="showcase-wrap">
+      <div class="attract-card">
+        <div>
+          <span class="vdcim-pill">MÔ PHỎNG 3D TỦ RACK DATA CENTER</span>
+          <h1 class="hero-h1">CÂN BẰNG TỦ RACK 3D<br /><span style="color: var(--color-accent);">DATA CENTER MASTER</span></h1>
+          <p style="color: var(--color-subtle-foreground); font-size: var(--primitive-text-lg); max-width: 54ch;">
+            Trên Màn hình chờ, mô hình Tủ Rack 3D tự động xoay nhẹ khoe chiều sâu thân máy chủ AI và luồng khí lạnh đối lưu. Khi chạm vào màn hình, camera lướt mượt về góc thao tác Gameplay!
+          </p>
+          <button type="button" class="cta-attract" onclick="document.querySelector('[data-target=view-gameplay]').click()">
+            XEM TRỰC TIẾP TỦ RACK 3D
+          </button>
+        </div>
+
+        <div class="rule-box" style="border-color: var(--color-border-hud);">
+          <h2 style="font-size: var(--primitive-text-xl); margin-bottom: var(--space-3); color: var(--color-accent);">
+            CƠ CHẾ TƯƠNG TÁC 3D TRONG 45 GIÂY
+          </h2>
+          <div style="display: grid; gap: 10px; margin-bottom: 16px;">
+            <div style="padding: 12px; background: var(--color-surface-void); border-radius: 6px;">
+              <strong style="color: var(--color-warning);">1. Hiệu ứng trượt trên thanh Rail 3D:</strong>
+              <p style="font-size: 14px; color: var(--color-subtle-foreground);">Khi thả máy hoặc bấm [+ LẮP], khối thiết bị 3D trượt dọc theo thanh rail vào đúng hộc U với độ sâu thân máy thực tế (Server sâu 800mm, Switch nông 450mm, Tấm che gió mỏng phẳng).</p>
+            </div>
+            <div style="padding: 12px; background: var(--color-surface-void); border-radius: 6px;">
+              <strong style="color: var(--color-accent);">2. Kéo – Thả Hologram 3D &amp; Chạm rút máy:</strong>
+              <p style="font-size: 14px; color: var(--color-subtle-foreground);">Kéo thiết bị qua vùng tủ sẽ hiện khối Hologram 3D xanh/đỏ tại khe U tương ứng; chạm vào máy 3D đã lắp để rút ngược ra khỏi tủ.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RESULT -->
+  <section id="view-result" class="view-panel">
+    <div class="showcase-wrap">
+      <div class="result-shell">
+        <div class="score-ring">
+          <div class="score-ring-inner">
+            <span class="metric-label">TỔNG ĐIỂM</span>
+            <span class="tabular" style="font-size: var(--primitive-text-4xl); font-weight: 800; color: var(--color-success-bright); line-height: 1.05;">9.6</span>
+            <span class="tabular" style="color: var(--color-muted-foreground);">/ 10.0 ĐIỂM</span>
+          </div>
+        </div>
+        <div>
+          <span class="status-pill ok">HẠNG KỸ SƯ TRƯỞNG XUẤT SẮC (&ge; 8.0 ĐIỂM — QUÀ LỚN)</span>
+          <h2 style="font-size: var(--primitive-text-3xl); margin-top: var(--space-3);">Tối Ưu Tủ Rack 3D Thành Công!</h2>
+          <div class="gift-ticket">
+            <div>
+              <div class="metric-label" style="color: var(--color-warning);">Mã Đối Chiếu Nhận Quà Tại Quầy</div>
+              <div class="tabular" style="font-size: var(--primitive-text-2xl); font-weight: 800;">VDCIM-0842 · QUÀ HẠNG A</div>
+            </div>
+            <div style="display: flex; gap: var(--space-3);">
+              <button type="button" class="btn-kiosk btn-ghost">Giữ màn hình (15s)</button>
+              <button type="button" class="btn-kiosk btn-submit">Lượt chơi mới</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TOKENS & THREE.JS ARCHITECTURE -->
+  <section id="view-tokens" class="view-panel">
+    <div class="showcase-wrap">
+      <h2 style="font-size: var(--primitive-text-2xl);">Chuẩn Dựng Hình Three.js (Áp dụng từ UI/UX Pro Max `stacks/threejs.csv`)</h2>
+      <div class="swatch-grid">
+        <div class="rule-box">
+          <strong style="color: var(--color-accent);">PBR Chassis &amp; Bezel</strong>
+          <p style="font-size: 14px; color: var(--color-subtle-foreground); margin-top: 6px;">Khung thép sơn tĩnh điện `MeshStandardMaterial`, mặt trước `CanvasTexture` độ nét cao kết hợp tai bắt rack 3D, tay nắm nổi khối và đèn LED `emissive`.</p>
+        </div>
+        <div class="rule-box">
+          <strong style="color: var(--color-success-bright);">Độ sâu Vật lý Thực tế</strong>
+          <p style="font-size: 14px; color: var(--color-subtle-foreground); margin-top: 6px;">Phân biệt rõ độ sâu 3D: AI/Compute/Storage sâu toàn khung (`95%`), Network Switch sâu trung bình (`60%`), Blanking Panel mỏng phẳng che mặt trước.</p>
+        </div>
+        <div class="rule-box">
+          <strong style="color: var(--color-warning);">Single WebGLRenderer 60fps</strong>
+          <p style="font-size: 14px; color: var(--color-subtle-foreground); margin-top: 6px;">1 Renderer duy nhất xuyên suốt 4 màn hình, `ACESFilmicToneMapping`, `ResizeObserver` và giải phóng `dispose()` chống tràn VRAM Kiosk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // DEMO SAMPLE CATALOG (Representative subset across 5 groups; full game has 50)
+    // =========================================================================
+    const SAMPLE_DEVICES = {
+      dgx_b200: { id: 'dgx_b200', cat: 'ai', name: 'NVIDIA DGX B200', u: 8, kw: 14.3, depthType: 'full', chassis: '#0B0F17', bezel: '#111827', accent: '#EAB308', pattern: 'hex', badge: 'DGX B200' },
+      hgx_h200: { id: 'hgx_h200', cat: 'ai', name: 'NVIDIA HGX H200 (8-GPU)', u: 6, kw: 8.5, depthType: 'full', chassis: '#1E293B', bezel: '#0F172A', accent: '#22C55E', pattern: 'hex', badge: 'HGX H200' },
+      atlas_800: { id: 'atlas_800', cat: 'ai', name: 'Huawei Atlas 800', u: 4, kw: 5.6, depthType: 'full', chassis: '#334155', bezel: '#334155', accent: '#38BDF8', pattern: 'stripe', badge: 'ATLAS 800' },
+      cray_xd670: { id: 'cray_xd670', cat: 'ai', name: 'HPE Cray XD670', u: 5, kw: 6.5, depthType: 'full', chassis: '#111827', bezel: '#182232', accent: '#10B981', pattern: 'bays', badge: 'HPE CRAY' },
+
+      viettel_2u: { id: 'viettel_2u', cat: 'compute', name: 'Viettel Make-in-VN Server 2U', u: 2, kw: 1.2, depthType: 'full', chassis: '#1E293B', bezel: '#0F172A', accent: '#E30613', pattern: 'bays', badge: 'VIETTEL' },
+      dell_r760: { id: 'dell_r760', cat: 'compute', name: 'Dell PowerEdge R760', u: 2, kw: 1.4, depthType: 'full', chassis: '#334155', bezel: '#1E293B', accent: '#38BDF8', pattern: 'bays', badge: 'DELL R760' },
+      hpe_dl360: { id: 'hpe_dl360', cat: 'compute', name: 'HPE ProLiant DL360 Gen11', u: 1, kw: 0.7, depthType: 'full', chassis: '#334155', bezel: '#111827', accent: '#10B981', pattern: 'bays', badge: 'DL360 G11' },
+
+      pure_x: { id: 'pure_x', cat: 'storage', name: 'Pure Storage FlashArray//X', u: 3, kw: 1.6, depthType: 'full', chassis: '#1C1917', bezel: '#EA580C', accent: '#FDBA74', pattern: 'tri', badge: 'PURE //X' },
+      netapp_a900: { id: 'netapp_a900', cat: 'storage', name: 'NetApp AFF A900', u: 4, kw: 2.8, depthType: 'full', chassis: '#1E293B', bezel: '#1D4ED8', accent: '#93C5FD', pattern: 'stripe', badge: 'NETAPP' },
+
+      nexus_9336: { id: 'nexus_9336', cat: 'network', name: 'Cisco Nexus 9336C-FX2', u: 1, kw: 0.6, depthType: 'shallow', chassis: '#334155', bezel: '#1E293B', accent: '#22D3EE', pattern: 'ports', badge: 'CISCO 1U' },
+      quantum_2: { id: 'quantum_2', cat: 'network', name: 'NVIDIA Quantum-2 InfiniBand', u: 1, kw: 1.2, depthType: 'shallow', chassis: '#0F172A', bezel: '#111827', accent: '#84CC16', pattern: 'ports', badge: 'QUANTUM-2' },
+
+      apc_ups: { id: 'apc_ups', cat: 'aux', name: 'UPS Rackmount APC 5kVA', u: 3, kw: 0.5, depthType: 'full', chassis: '#090D16', bezel: '#111827', accent: '#38BDF8', pattern: 'ups', badge: 'APC 5kVA' },
+      patch1u: { id: 'patch1u', cat: 'aux', name: 'Patch Panel Quang 24-Port', u: 1, kw: 0.0, depthType: 'panel', chassis: '#0F172A', bezel: '#1E293B', accent: '#38BDF8', pattern: 'ports', badge: 'PATCH 1U' },
+      blank1u: { id: 'blank1u', cat: 'aux', name: 'Blanking Panel 1U (Tấm che gió)', u: 1, kw: 0.0, depthType: 'panel', chassis: '#111827', bezel: '#182030', accent: '#475569', pattern: 'blank', badge: 'BLANK 1U' },
+      blank2u: { id: 'blank2u', cat: 'aux', name: 'Blanking Panel 2U (Tấm che gió)', u: 2, kw: 0.0, depthType: 'panel', chassis: '#111827', bezel: '#182030', accent: '#475569', pattern: 'blank', badge: 'BLANK 2U' }
+    };
+
+    const TARGET_KW = 30.0;
+    const TOTAL_U = 22;
+    let activeCategory = 'ai';
+
+    // Render Right Catalog Cards with 3D Isometric Thumbnail
+    const catalogGrid = document.getElementById('catalog-grid');
+    function renderCatalog(cat) {
+      catalogGrid.innerHTML = '';
+      Object.values(SAMPLE_DEVICES).filter(d => d.cat === cat).forEach(dev => {
+        const card = document.createElement('article');
+        card.className = 'device-card';
+        card.innerHTML = `
+          <div class="device-3d-thumb">
+            <div class="iso-chassis" style="--accent-bezel:${dev.accent}; --bg-bezel:${dev.bezel}; height:${Math.min(52, 22 + dev.u * 5)}px">
+              <div class="iso-top"></div>
+              <div class="iso-side"></div>
+              <div class="iso-front">
+                <span>${dev.badge}</span>
+                <span style="color:${dev.accent}">${dev.u}U</span>
+              </div>
+            </div>
+          </div>
+          <div class="device-card-footer">
+            <div class="device-meta">
+              <div class="device-name">${dev.name}</div>
+              <div class="device-chips">
+                <span class="spec-chip chip-u">${dev.u}U</span>
+                <span class="spec-chip chip-kw">${dev.kw.toFixed(1)} kW</span>
+              </div>
+            </div>
+            <button type="button" class="btn-quick-mount" data-mount="${dev.id}">+ LẮP 3D</button>
+          </div>
+        `;
+        catalogGrid.appendChild(card);
+      });
+
+      catalogGrid.querySelectorAll('[data-mount]').forEach(btn => {
+        btn.addEventListener('click', () => mountLowestSlot(SAMPLE_DEVICES[btn.dataset.mount]));
+      });
+    }
+
+    document.querySelectorAll('.cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCategory = tab.dataset.cat;
+        renderCatalog(activeCategory);
+      });
+    });
+
+    document.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.addEventListener('click', () => mountLowestSlot(SAMPLE_DEVICES[btn.dataset.quick]));
+    });
+
+    // =========================================================================
+    // THREE.JS 3D RACK CABINET & 3D DEVICES ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('rack3d-canvas');
+    const container = document.getElementById('stage-3d-container');
+    const hoverInfo = document.getElementById('hover-3d-info');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+
+    // Camera Presets
+    const CAM_PRESETS = {
+      iso:   { pos: new THREE.Vector3(2.55, 0.25, 7.35), rotY: -0.26 },
+      front: { pos: new THREE.Vector3(0.0,  0.15, 7.65), rotY: 0.0 },
+      side:  { pos: new THREE.Vector3(4.35, 0.45, 6.15), rotY: -0.52 }
+    };
+    const targetCamPos = CAM_PRESETS.iso.pos.clone();
+    camera.position.copy(targetCamPos);
+
+    // Studio PBR Lighting for Metallic Server Hardware
+    const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x090d16, 0.95);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+    keyLight.position.set(4.5, 6.5, 6.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLightCyan = new THREE.PointLight(0x22d3ee, 2.2, 12);
+    rimLightCyan.position.set(-3.2, 1.5, 2.5);
+    scene.add(rimLightCyan);
+
+    const alarmLightRed = new THREE.PointLight(0xef4444, 0.0, 10);
+    alarmLightRed.position.set(0, 0.5, 2.8);
+    scene.add(alarmLightRed);
+
+    // Dimensions of 22U Rack in 3D World Units
+    const U_H = 0.19;                   // Height of 1U
+    const RACK_INNER_H = TOTAL_U * U_H; // 4.18 units
+    const RACK_INNER_W = 2.05;
+    const RACK_DEPTH = 2.55;
+
+    const rackRoot = new THREE.Group();
+    rackRoot.rotation.y = CAM_PRESETS.iso.rotY;
+    scene.add(rackRoot);
+
+    // Shared PBR Materials
+    const frameSteelMat = new THREE.MeshStandardMaterial({ color: 0x1a2232, metalness: 0.78, roughness: 0.32 });
+    const darkRailMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.28 });
+    const rackEarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.22 });
+    const ledStripMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+
+    // Build 3D Cabinet Outer Structure
+    function buildCabinet3D() {
+      // Top & Bottom Heavy Plinths
+      const capGeo = new THREE.BoxGeometry(RACK_INNER_W + 0.34, 0.18, RACK_DEPTH + 0.2);
+      const topCap = new THREE.Mesh(capGeo, frameSteelMat);
+      topCap.position.set(0, RACK_INNER_H / 2 + 0.09, 0);
+      topCap.castShadow = true;
+      rackRoot.add(topCap);
+
+      const botCap = new THREE.Mesh(capGeo, frameSteelMat);
+      botCap.position.set(0, -RACK_INNER_H / 2 - 0.09, 0);
+      botCap.receiveShadow = true;
+      rackRoot.add(botCap);
+
+      // 4 Structural Corner Pillars
+      const postGeo = new THREE.BoxGeometry(0.14, RACK_INNER_H, 0.14);
+      const xOff = RACK_INNER_W / 2 + 0.09;
+      const zOff = RACK_DEPTH / 2;
+      [[-xOff, zOff], [xOff, zOff], [-xOff, -zOff], [xOff, -zOff]].forEach(([x, z]) => {
+        const post = new THREE.Mesh(postGeo, frameSteelMat);
+        post.position.set(x, 0, z);
+        rackRoot.add(post);
+      });
+
+      // Front Vertical EIA-310 Rails with LED Telemetry Strips
+      const railGeo = new THREE.BoxGeometry(0.08, RACK_INNER_H, 0.06);
+      [-RACK_INNER_W / 2 + 0.03, RACK_INNER_W / 2 - 0.03].forEach((x, idx) => {
+        const rail = new THREE.Mesh(railGeo, darkRailMat);
+        rail.position.set(x, 0, zOff - 0.04);
+        rackRoot.add(rail);
+
+        const ledGeo = new THREE.BoxGeometry(0.022, RACK_INNER_H - 0.08, 0.02);
+        const led = new THREE.Mesh(ledGeo, ledStripMat);
+        led.position.set(x + (idx === 0 ? -0.07 : 0.07), 0, zOff + 0.06);
+        rackRoot.add(led);
+      });
+
+      // Semi-transparent Perforated Side Mesh Panels (shows 3D server depth inside!)
+      const meshCanvas = document.createElement('canvas');
+      meshCanvas.width = 128; meshCanvas.height = 128;
+      const mctx = meshCanvas.getContext('2d');
+      mctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      mctx.fillRect(0, 0, 128, 128);
+      mctx.clearRect(8, 8, 20, 20);
+      for (let y = 4; y < 128; y += 12) {
+        for (let x = 4; x < 128; x += 12) {
+          mctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+          mctx.fillRect(x, y, 6, 6);
+        }
+      }
+      const sideTex = new THREE.CanvasTexture(meshCanvas);
+      sideTex.wrapS = sideTex.wrapT = THREE.RepeatWrapping;
+      sideTex.repeat.set(6, 12);
+      const sideMat = new THREE.MeshStandardMaterial({
+        map: sideTex, color: 0x334155, metalness: 0.6, roughness: 0.4,
+        transparent: true, opacity: 0.55, side: THREE.DoubleSide
+      });
+      const sideGeo = new THREE.PlaneGeometry(RACK_DEPTH - 0.1, RACK_INNER_H);
+      [-xOff - 0.01, xOff + 0.01].forEach(x => {
+        const panel = new THREE.Mesh(sideGeo, sideMat);
+        panel.rotation.y = Math.PI / 2;
+        panel.position.set(x, 0, 0);
+        rackRoot.add(panel);
+      });
+
+      // U-Slot Horizontal Guide Lines along Cavity
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.35 });
+      for (let i = 1; i < TOTAL_U; i++) {
+        const y = -RACK_INNER_H / 2 + i * U_H;
+        const pts = [
+          new THREE.Vector3(-RACK_INNER_W / 2, y, zOff - 0.04),
+          new THREE.Vector3(RACK_INNER_W / 2, y, zOff - 0.04)
+        ];
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+        rackRoot.add(new THREE.Line(lineGeo, lineMat));
+      }
+
+      // Data Center Floor Grid Reflection Base
+      const grid = new THREE.GridHelper(9, 18, 0x0ea5e9, 0x1e293b);
+      grid.position.y = -RACK_INNER_H / 2 - 0.22;
+      rackRoot.add(grid);
+    }
+    buildCabinet3D();
+
+    // Cold-Aisle 3D Rising Airflow Particles
+    const PARTICLE_COUNT = 70;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(PARTICLE_COUNT * 3);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 2.3;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * RACK_INNER_H;
+      pPos[i * 3 + 2] = RACK_DEPTH / 2 + 0.15 + Math.random() * 0.45;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x22d3ee, size: 0.055, transparent: true, opacity: 0.65 });
+    const airflowPoints = new THREE.Points(pGeo, pMat);
+    rackRoot.add(airflowPoints);
+
+    // =========================================================================
+    // PROCEDURAL 3D SERVER CHASSIS + HIGH-DPI BEZEL TEXTURE FACTORY
+    // =========================================================================
+    const textureCache = new Map();
+
+    function getFrontTexture(dev) {
+      if (textureCache.has(dev.id)) return textureCache.get(dev.id);
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = Math.max(64, dev.u * 48);
+      const ctx = c.getContext('2d');
+
+      // Base Bezel Fill
+      ctx.fillStyle = dev.bezel;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Pattern Detail per Hardware Family
+      if (dev.pattern === 'hex') {
+        ctx.strokeStyle = dev.accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+        ctx.fillStyle = 'rgba(234, 179, 8, 0.13)';
+        for (let y = 18; y < c.height - 22; y += 18) {
+          for (let x = 22; x < c.width - 22; x += 22) {
+            ctx.fillRect(x, y, 14, 10);
+          }
+        }
+      } else if (dev.pattern === 'bays') {
+        const rows = Math.min(dev.u, 3);
+        const cols = 8;
+        const bw = (c.width - 150) / cols;
+        const bh = (c.height - 20) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const bx = 128 + col * bw;
+            const by = 10 + r * bh;
+            ctx.fillStyle = '#090D16';
+            ctx.fillRect(bx + 2, by + 2, bw - 5, bh - 4);
+            ctx.fillStyle = dev.accent;
+            ctx.fillRect(bx + 4, by + 4, 6, bh - 8);
+          }
+        }
+      } else if (dev.pattern === 'ports') {
+        ctx.fillStyle = '#090D16';
+        for (let x = 135; x < c.width - 45; x += 16) {
+          ctx.fillRect(x, 12, 11, (c.height / 2) - 14);
+          ctx.fillRect(x, (c.height / 2) + 2, 11, (c.height / 2) - 14);
+        }
+      } else if (dev.pattern === 'tri') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 20; x < c.width - 20; x += 36) {
+          ctx.moveTo(x, 10);
+          ctx.lineTo(x + 18, c.height - 10);
+          ctx.lineTo(x + 36, 10);
+        }
+        ctx.stroke();
+      } else if (dev.pattern === 'stripe') {
+        ctx.fillStyle = dev.accent;
+        ctx.fillRect(16, c.height / 2 - 5, c.width - 32, 10);
+      } else if (dev.pattern === 'ups') {
+        ctx.fillStyle = '#0284C7';
+        ctx.fillRect(c.width / 2 - 60, 16, 120, c.height - 32);
+        ctx.fillStyle = '#E0F2FE';
+        ctx.font = 'bold 24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('100% ON', c.width / 2, c.height / 2 + 8);
+      }
+
+      // Brand Badge Plate on Left
+      if (dev.pattern !== 'blank') {
+        ctx.fillStyle = dev.accent;
+        ctx.fillRect(14, 12, 102, Math.min(36, c.height - 24));
+        ctx.fillStyle = '#050810';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(dev.badge, 65, 12 + Math.min(36, c.height - 24) / 2 + 6);
+      } else {
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(10, 8, c.width - 20, c.height - 16);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = 'bold 18px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${dev.badge} · AIRFLOW SEAL`, c.width / 2, c.height / 2 + 6);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      textureCache.set(dev.id, tex);
+      return tex;
+    }
+
+    function createDevice3DMesh(dev) {
+      const group = new THREE.Group();
+      const h = dev.u * U_H - 0.014;
+      const w = RACK_INNER_W - 0.14;
+      const depth = dev.depthType === 'full' ? 2.32 : (dev.depthType === 'shallow' ? 1.42 : 0.07);
+      const zCenter = RACK_DEPTH / 2 - depth / 2 - 0.02;
+
+      const sideMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(dev.chassis),
+        metalness: 0.72,
+        roughness: 0.34
+      });
+      const frontMat = new THREE.MeshStandardMaterial({
+        map: getFrontTexture(dev),
+        metalness: 0.35,
+        roughness: 0.42
+      });
+
+      // BoxGeometry face order: +x, -x, +y, -y, +z (FRONT), -z (REAR)
+      const bodyGeo = new THREE.BoxGeometry(w, h, depth);
+      const bodyMesh = new THREE.Mesh(bodyGeo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+      bodyMesh.position.z = zCenter;
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      group.add(bodyMesh);
+
+      // 3D Extruded Rack Mounting Ears & Pull Handles on Front (+Z)
+      const earGeo = new THREE.BoxGeometry(0.07, h, 0.03);
+      const handleGeo = new THREE.BoxGeometry(0.025, Math.min(h * 0.65, 0.28), 0.07);
+      [-w / 2 - 0.025, w / 2 + 0.025].forEach(ex => {
+        const ear = new THREE.Mesh(earGeo, rackEarMat);
+        ear.position.set(ex, 0, RACK_DEPTH / 2 - 0.01);
+        group.add(ear);
+
+        if (dev.depthType !== 'panel') {
+          const handle = new THREE.Mesh(handleGeo, rackEarMat);
+          handle.position.set(ex, 0, RACK_DEPTH / 2 + 0.035);
+          group.add(handle);
+        }
+      });
+
+      // 3D Emissive Status LED Indicator
+      if (dev.depthType !== 'panel') {
+        const ledGeo = new THREE.SphereGeometry(0.022, 10, 10);
+        const ledMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+        const led = new THREE.Mesh(ledGeo, ledMat);
+        led.position.set(w / 2 - 0.11, h / 2 - 0.055, RACK_DEPTH / 2 + 0.005);
+        group.add(led);
+      }
+
+      return group;
+    }
+
+    // =========================================================================
+    // LIVE 22U RACK MOUNT / UNMOUNT STATE + RAIL SLIDE ANIMATION
+    // =========================================================================
+    let mountedItems = []; // { uid, dev, startU (1..22), mesh, animZ, removing }
+    let uidCounter = 1;
+    const slotsOccupied = new Array(TOTAL_U + 1).fill(false);
+
+    function uToWorldY(startU, uHeight) {
+      return -RACK_INNER_H / 2 + (startU - 1 + uHeight / 2) * U_H;
+    }
+
+    function findLowestContiguousSlot(uNeeded) {
+      for (let u = 1; u <= TOTAL_U - uNeeded + 1; u++) {
+        let fits = true;
+        for (let k = 0; k < uNeeded; k++) {
+          if (slotsOccupied[u + k]) { fits = false; break; }
+        }
+        if (fits) return u;
+      }
+      return -1;
+    }
+
+    function mountAtSlot(dev, startU, animateSlide = true) {
+      for (let k = 0; k < dev.u; k++) slotsOccupied[startU + k] = true;
+      const mesh = createDevice3DMesh(dev);
+      mesh.position.y = uToWorldY(startU, dev.u);
+      mesh.position.z = animateSlide ? 1.35 : 0; // Starts out in front of rails and slides in!
+      const item = { uid: uidCounter++, dev, startU, mesh, targetZ: 0, removing: false };
+      mesh.userData.rackItem = item;
+      rackRoot.add(mesh);
+      mountedItems.push(item);
+      updateTelemetryHUD();
+    }
+
+    function mountLowestSlot(dev) {
+      const slot = findLowestContiguousSlot(dev.u);
+      if (slot === -1) {
+        hoverInfo.textContent = `Không đủ ${dev.u}U liên tiếp trống trong tủ 22U! Hãy chạm gỡ bớt máy.`;
+        hoverInfo.style.borderColor = 'var(--color-warning)';
+        return;
+      }
+      mountAtSlot(dev, slot, true);
+      hoverInfo.textContent = `Đã trượt lắp 3D [${dev.name}] vào khe U${String(slot).padStart(2, '0')}–U${String(slot + dev.u - 1).padStart(2, '0')}`;
+      hoverInfo.style.borderColor = 'var(--color-accent)';
+    }
+
+    function unmountItem(item) {
+      if (item.removing) return;
+      item.removing = true;
+      for (let k = 0; k < item.dev.u; k++) slotsOccupied[item.startU + k] = false;
+      item.targetZ = 1.6; // Slides out along the rack rails!
+      hoverInfo.textContent = `Đã rút [${item.dev.name}] ra khỏi thanh rail 3D!`;
+      updateTelemetryHUD();
+    }
+
+    function resetInitialDemoRack() {
+      mountedItems.forEach(it => rackRoot.remove(it.mesh));
+      mountedItems = [];
+      slotsOccupied.fill(false);
+      mountAtSlot(SAMPLE_DEVICES.dgx_b200, 1, false);   // U01-U08 (14.3 kW)
+      mountAtSlot(SAMPLE_DEVICES.atlas_800, 9, false);  // U09-U12 (5.6 kW)
+      mountAtSlot(SAMPLE_DEVICES.viettel_2u, 13, false);// U13-U14 (1.2 kW)
+      mountAtSlot(SAMPLE_DEVICES.pure_x, 15, false);    // U15-U17 (1.6 kW)
+      mountAtSlot(SAMPLE_DEVICES.blank2u, 18, false);   // U18-U19 (0.0 kW)
+      mountAtSlot(SAMPLE_DEVICES.nexus_9336, 22, false);// U22     (0.6 kW) -> U20-U21 left open!
+      updateTelemetryHUD();
+    }
+
+    // Update HUD Power, Airflow, Overload Alarm & Score
+    const powerText = document.getElementById('hud-power-text');
+    const powerBar = document.getElementById('hud-power-bar');
+    const airText = document.getElementById('hud-air-text');
+    const airBar = document.getElementById('hud-air-bar');
+    const statusBadge = document.getElementById('rack-status-badge');
+    const statusMsg = document.getElementById('rack-status-msg');
+    const finishBtn = document.getElementById('btn-finish-demo');
+    const finishLabel = document.getElementById('btn-finish-label');
+    let isOverloaded = false;
+
+    function updateTelemetryHUD() {
+      const active = mountedItems.filter(i => !i.removing);
+      const totalKw = active.reduce((s, i) => s + i.dev.kw, 0);
+      const totalU = active.reduce((s, i) => s + i.dev.u, 0);
+      const kwRatio = totalKw / TARGET_KW;
+      const uRatio = totalU / TOTAL_U;
+
+      isOverloaded = totalKw > TARGET_KW + 0.001;
+      powerBar.style.transform = `scaleX(${Math.min(1, kwRatio).toFixed(3)})`;
+      airBar.style.transform = `scaleX(${Math.min(1, uRatio).toFixed(3)})`;
+      airText.textContent = `${totalU} / 22U (${(uRatio * 100).toFixed(0)}%)`;
+
+      if (isOverloaded) {
+        container.classList.add('is-overloaded');
+        powerBar.className = 'meter-fill power-overload';
+        powerText.textContent = `${totalKw.toFixed(1)} / ${TARGET_KW.toFixed(1)} kW (QUÁ TẢI!)`;
+        powerText.style.color = 'var(--color-destructive-bright)';
+        statusBadge.className = 'status-pill overload';
+        statusMsg.textContent = `QUÁ TẢI +${(totalKw - TARGET_KW).toFixed(1)} kW! Chạm vào máy 3D trong tủ để gỡ bớt!`;
+        finishBtn.disabled = true;
+        finishLabel.textContent = 'KHÓA DO QUÁ TẢI';
+        ledStripMat.color.setHex(0xef4444);
+        alarmLightRed.intensity = 3.2;
+      } else {
+        container.classList.remove('is-overloaded');
+        powerBar.className = 'meter-fill power-safe';
+        powerText.textContent = `${totalKw.toFixed(1)} / ${TARGET_KW.toFixed(1)} kW (${(kwRatio * 100).toFixed(1)}%)`;
+        powerText.style.color = kwRatio >= 0.85 ? 'var(--color-warning)' : 'var(--color-success-bright)';
+        statusBadge.className = 'status-pill ok';
+        const freeU = TOTAL_U - totalU;
+        statusMsg.textContent = freeU > 0
+          ? `Tủ 3D ổn định — Còn trống ${freeU}U (bấm + Blanking để lấp kín gió!)`
+          : `Tuyệt vời! Đã lấp kín 22/22U luồng gió!`;
+        const score = 6 * (totalKw / TARGET_KW) + 4 * (totalU / TOTAL_U);
+        finishBtn.disabled = totalKw <= 0;
+        finishLabel.textContent = totalKw > 0 ? `HOÀN THÀNH (${score.toFixed(1)}đ)` : 'CHƯA CÓ TẢI ĐIỆN';
+        ledStripMat.color.setHex(0x10b981);
+        alarmLightRed.intensity = 0.0;
+      }
+    }
+
+    // =========================================================================
+    // 3D RAYCASTING (HOVER + CLICK TO UNMOUNT) & TOUCH ROTATION
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2(-99, -99);
+    let hoveredItem = null;
+    let isDraggingOrbit = false;
+    let dragStartX = 0;
+    let dragMoved = 0;
+    let targetRotY = CAM_PRESETS.iso.rotY;
+    let autoSpin = false;
+
+    function updateNDC(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      isDraggingOrbit = true;
+      dragStartX = e.clientX;
+      dragMoved = 0;
+      updateNDC(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (e.target === canvas) updateNDC(e.clientX, e.clientY);
+      if (!isDraggingOrbit) return;
+      const dx = e.clientX - dragStartX;
+      dragStartX = e.clientX;
+      dragMoved += Math.abs(dx);
+      targetRotY = Math.max(-0.85, Math.min(0.85, targetRotY + dx * 0.007));
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (!isDraggingOrbit) return;
+      isDraggingOrbit = false;
+      if (dragMoved < 6 && e.target === canvas) {
+        // Treat as Tap/Click on 3D Server -> Unmount!
+        updateNDC(e.clientX, e.clientY);
+        raycaster.setFromCamera(pointerNDC, camera);
+        const meshes = mountedItems.filter(i => !i.removing).map(i => i.mesh);
+        const hits = raycaster.intersectObjects(meshes, true);
+        if (hits.length > 0) {
+          let obj = hits[0].object;
+          while (obj && !obj.userData.rackItem) obj = obj.parent;
+          if (obj && obj.userData.rackItem) unmountItem(obj.userData.rackItem);
+        }
+      }
+    });
+
+    // Camera Preset Buttons
+    document.querySelectorAll('[data-cam]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const preset = CAM_PRESETS[btn.dataset.cam];
+        targetCamPos.copy(preset.pos);
+        targetRotY = preset.rotY;
+        autoSpin = false;
+        document.getElementById('btn-auto-spin').textContent = 'Tự xoay 3D: Tắt';
+      });
+    });
+
+    document.getElementById('btn-auto-spin').addEventListener('click', e => {
+      autoSpin = !autoSpin;
+      e.currentTarget.textContent = autoSpin ? 'Tự xoay 3D: Bật' : 'Tự xoay 3D: Tắt';
+      e.currentTarget.classList.toggle('active', autoSpin);
+    });
+
+    document.getElementById('btn-reset-rack').addEventListener('click', resetInitialDemoRack);
+
+    // ResizeObserver on 3D Container (Three.js Stack Rule #4)
+    const ro = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+        }
+      }
+    });
+    ro.observe(container);
+
+    // Main 60fps Animation Loop
+    let clockTime = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      clockTime += 0.016;
+
+      // Smooth Camera & Rotation Interpolation
+      camera.position.lerp(targetCamPos, 0.09);
+      camera.lookAt(0, 0, 0);
+
+      if (autoSpin && !isDraggingOrbit) {
+        targetRotY = Math.sin(clockTime * 0.65) * 0.52;
+      }
+
+      // Subtle Overload Vibration in 3D
+      const shakeX = isOverloaded ? Math.sin(clockTime * 42) * 0.025 : 0;
+      rackRoot.position.x = shakeX;
+      rackRoot.rotation.y += (targetRotY - rackRoot.rotation.y) * 0.12;
+
+      // Animate 3D Rail Slide-in / Slide-out
+      for (let i = mountedItems.length - 1; i >= 0; i--) {
+        const it = mountedItems[i];
+        it.mesh.position.z += (it.targetZ - it.mesh.position.z) * 0.18;
+        if (it.removing && Math.abs(it.mesh.position.z - it.targetZ) < 0.05) {
+          rackRoot.remove(it.mesh);
+          mountedItems.splice(i, 1);
+        }
+      }
+
+      // Animate Rising Cold Airflow Particles
+      const posAttr = airflowPoints.geometry.attributes.position;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        let y = posAttr.getY(i) + 0.022;
+        if (y > RACK_INNER_H / 2) y = -RACK_INNER_H / 2;
+        posAttr.setY(i, y);
+        posAttr.setZ(i, posAttr.getZ(i) - 0.004);
+        if (posAttr.getZ(i) < RACK_DEPTH / 2 - 0.1) posAttr.setZ(i, RACK_DEPTH / 2 + 0.55);
+      }
+      posAttr.needsUpdate = true;
+
+      // Hover Raycasting with Cursor Feedback (Three.js Stack Rule #1 & #2)
+      raycaster.setFromCamera(pointerNDC, camera);
+      const activeMeshes = mountedItems.filter(i => !i.removing).map(i => i.mesh);
+      const hits = raycaster.intersectObjects(activeMeshes, true);
+      if (hits.length > 0) {
+        canvas.style.cursor = 'pointer';
+        let obj = hits[0].object;
+        while (obj && !obj.userData.rackItem) obj = obj.parent;
+        if (obj && obj.userData.rackItem && hoveredItem !== obj.userData.rackItem) {
+          hoveredItem = obj.userData.rackItem;
+          const d = hoveredItem.dev;
+          hoverInfo.textContent = `Đang trỏ: ${d.name} (${d.u}U · ${d.kw} kW) — Chạm để rút khỏi tủ 3D`;
+        }
+      } else {
+        canvas.style.cursor = isDraggingOrbit ? 'grabbing' : 'grab';
+        hoveredItem = null;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // View Switcher Tabs
+    document.querySelectorAll('.sw-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sw-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    renderCatalog('ai');
+    resetInitialDemoRack();
+    animate();
+  </script>
+</body>
+</html>

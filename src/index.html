@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cân Bằng Tủ Rack 3D — Data Center Master (VDCIM)</title>
+  <link rel="stylesheet" href="./css/fonts.css" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <div id="app-root" class="app-root" data-screen="ATTRACT">
+
+    <!-- ===================================================================
+         NON-OVERLAPPING 5-CLUSTER TOP COMMAND HEADER (REQ #2 & #6)
+         =================================================================== -->
+    <header class="hud-bar">
+      <!-- CLUSTER 1: ORIGINAL COLOR LOGO (5-Tap opens Staff Admin) -->
+      <div id="brand-admin-trigger" class="hud-cluster-brand" title="VDCIM Data Center Master">
+        <img src="./assets/brand/Viettel_logo.png" alt="Logo" class="brand-logo-img" onerror="this.style.display='none'" />
+        <div class="brand-badge-text">
+          <span class="brand-tag">VIETNAM DEFENCE EXPO 2026</span>
+          <span class="brand-sub">CÂN BẰNG TỦ RACK 3D</span>
+        </div>
+      </div>
+
+      <!-- CLUSTERS 2, 3, 4: GAMEPLAY TELEMETRY (Cleanly separated, never overlaps) -->
+      <div class="hud-gameplay-telemetry">
+        <!-- CLUSTER 2: TARGET KW -->
+        <div class="target-box">
+          <div class="metric-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Mục tiêu Tủ
+            <span id="hud-cluster-chip" class="cluster-mode-chip" style="display:none;">AI CLUSTER</span>
+          </div>
+          <div id="hud-target-kw" class="target-value tabular">30 kW</div>
+        </div>
+
+        <!-- CLUSTER 3: PROGRESS METERS -->
+        <div class="meters-stack">
+          <div class="meter-card">
+            <div class="meter-top">
+              <span class="metric-label">Điện năng (6đ)</span>
+              <strong id="hud-power-text" class="tabular" style="color:var(--color-primary);">0.0/30 kW (0%)</strong>
+            </div>
+            <div class="meter-track">
+              <div class="meter-sweetspot-zone" title="Vùng tối ưu 85%–100%"></div>
+              <div id="hud-power-bar" class="meter-fill power-safe"></div>
+            </div>
+          </div>
+
+          <div class="meter-card">
+            <div class="meter-top">
+              <span class="metric-label">Luồng gió (4đ)</span>
+              <strong id="hud-air-text" class="tabular" style="color:var(--color-accent);">0/22U (0%)</strong>
+            </div>
+            <div class="meter-track">
+              <div id="hud-air-bar" class="meter-fill airflow"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLUSTER 4: COUNTDOWN TIMER -->
+        <div id="hud-timer-pod" class="timer-pod" aria-label="Thời gian còn lại">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.3" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M10 2h4"/>
+          </svg>
+          <span id="hud-timer-digits" class="timer-digits tabular">00:45</span>
+        </div>
+      </div>
+
+      <!-- CLUSTER 5: CLEAN NAVIGATION & GAMEPLAY ACTIONS -->
+      <div class="hud-actions">
+        <button type="button" id="btn-finish-round" class="btn-kiosk btn-submit only-playing" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+          <span id="btn-finish-label">HOÀN THÀNH</span>
+        </button>
+
+        <button type="button" id="btn-reset-round" class="btn-kiosk btn-ghost only-playing" title="Đổi đề &amp; chơi lại từ đầu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          Chơi lại
+        </button>
+
+        <button type="button" id="btn-open-leaderboard" class="btn-kiosk btn-ghost">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          Bảng tổng sắp
+        </button>
+
+        <button type="button" id="btn-home-screen" class="btn-kiosk btn-ghost only-playing" title="Quay lại màn hình chính">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          Màn chính
+        </button>
+
+        <button type="button" id="btn-toggle-sound" class="btn-icon-kiosk" aria-label="Bật hoặc tắt âm thanh">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-exit-game" class="btn-kiosk btn-exit" title="Thoát trò chơi">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Thoát
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE SPLIT: LEFT 40% 3D RACK | RIGHT 60% COMPACT VAULT
+         =================================================================== -->
+    <main class="workspace-split">
+      <!-- LEFT 40%: THREE.JS 3D RACK CABINET -->
+      <section class="rack-pane" aria-label="Tủ Rack 22U 3D">
+        <div class="rack-top-banner">
+          <div id="rack-status-badge" class="status-pill ok" role="status" aria-live="polite">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span id="rack-status-text">Mô hình 3D Tủ Rack 22U chuẩn Data Center</span>
+          </div>
+
+          <button type="button" id="btn-compact-rack" class="btn-compact-rack only-playing" title="Dồn gọn các thiết bị sát nhau">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 3v18"/><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/>
+            </svg>
+            Dồn gọn tủ
+          </button>
+        </div>
+
+        <div id="stage-3d-box" class="stage-3d-box">
+          <canvas id="rack3d-canvas" role="img" aria-label="Mô hình 3D Tủ Rack 22U và thiết bị trong tủ"></canvas>
+
+          <!-- REQUIREMENT #5 & #1: PROMINENT TOP-LEFT POWER NEEDED TO ADD (RED SARABUN BOLD) -->
+          <div id="rack-remaining-kw-box" class="remaining-kw-overlay only-playing" role="status" aria-live="polite">
+            <div id="rem-kw-label" class="rem-kw-label">CÔNG SUẤT CẦN BỔ SUNG:</div>
+            <div id="rem-kw-value" class="rem-kw-number">30.0 kW</div>
+          </div>
+
+          <div class="stage-3d-hint">
+            <div id="stage-3d-hint-text" class="hint-chip tabular">
+              Chạm máy 3D trong tủ để gỡ
+            </div>
+          </div>
+
+          <div class="cam-controls">
+            <div class="cam-btn-group" role="group" aria-label="Chọn góc nhìn 3D">
+              <button type="button" class="cam-btn active" data-cam-preset="iso">3D Nghiêng</button>
+              <button type="button" class="cam-btn" data-cam-preset="front">Chính diện</button>
+              <button type="button" class="cam-btn" data-cam-preset="side">Góc Sâu 3D</button>
+            </div>
+            <div class="cam-btn-group">
+              <button type="button" id="btn-spin-3d" class="cam-btn">Xoay 3D</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT 60%: COMPACT 3-COLUMN VAULT WITH BIG GREEN kW -->
+      <section class="catalog-pane" aria-label="Kho 50 thiết bị chuẩn Data Center">
+        <div id="category-tabs" class="category-tabs" role="tablist"></div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+
+        <!-- Sticky Bottom Quick-Fill Airflow Dock -->
+        <div class="quick-dock">
+          <div class="dock-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+            </svg>
+            Tấm che kín gió (0.0 kW):
+          </div>
+          <div class="dock-actions">
+            <button type="button" class="btn-dock" data-quick-stt="49">+ Blanking 1U (0 kW)</button>
+            <button type="button" class="btn-dock" data-quick-stt="50">+ Blanking 2U (0 kW)</button>
+            <button type="button" class="btn-dock" data-quick-stt="48">+ Patch Panel 1U (0 kW)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         SIGN-IN SPLASH SCREEN (Uploaded Artwork + Animated 3D Rack on Right!)
+         =================================================================== -->
+    <section id="attract-overlay" class="attract-overlay" aria-label="Màn hình Sign In Data Center Master">
+      <!-- Hidden 5-Tap Staff Admin Trigger on Top-Right Expo Logo -->
+      <div id="signin-admin-trigger" class="signin-admin-zone" title="Vietnam International Defence Expo 2026"></div>
+
+      <!-- Interactive Hotspot aligned over the "Sign In >" button in the artwork -->
+      <button type="button" id="btn-attract-start" class="signin-btn-hotspot" aria-label="Sign In — Đăng ký vào chơi"></button>
+
+      <!-- Subtle Floating Utility Pills at Bottom Center -->
+      <div class="signin-bottom-bar">
+        <button type="button" id="btn-attract-leaderboard" class="btn-signin-util">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          Bảng tổng sắp
+        </button>
+
+        <button type="button" id="btn-attract-exit" class="btn-signin-util exit-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Thoát
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODAL 1: PLAYER REGISTRATION & QUICK RULES (REQ #1)
+         =================================================================== -->
+    <div id="modal-register" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+      <div class="modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div class="metric-label" style="color:var(--color-primary);">BƯỚC 1 — THÔNG TIN NGƯỜI CHƠI &amp; LUẬT CHƠI</div>
+            <h2 id="reg-title" style="font-size:25px;font-weight:800;color:var(--color-expo-navy);margin-top:2px;">
+              ĐĂNG KÝ THAM GIA THỬ THÁCH
+            </h2>
+          </div>
+          <button type="button" id="btn-toggle-vkb" class="btn-kiosk btn-ghost" style="min-height:40px;font-size:13px;">
+            Bàn phím cảm ứng
+          </button>
+        </div>
+
+        <div class="reg-form-grid">
+          <div class="reg-field">
+            <label for="reg-player-name">Họ và tên người chơi *</label>
+            <input type="text" id="reg-player-name" placeholder="Nhập họ và tên của bạn..." autocomplete="off" maxlength="45" />
+          </div>
+          <div class="reg-field">
+            <label for="reg-player-phone">Số điện thoại nhận thưởng *</label>
+            <input type="tel" id="reg-player-phone" placeholder="Ví dụ: 0912345678" autocomplete="off" maxlength="15" />
+          </div>
+        </div>
+        <div id="reg-error" class="reg-error-msg" role="alert"></div>
+
+        <!-- Optional Built-in Touch Keyboard for Kiosk Screens without OSK -->
+        <div id="kiosk-vkb" class="vkb-wrap"></div>
+
+        <div class="rules-mini-strip">
+          <div class="rule-step-card">
+            <strong style="color:var(--color-primary);font-size:14px;">1. Cân bằng điện (6.0đ)</strong>
+            <span style="font-size:12.5px;color:var(--color-subtle-foreground);">Lắp máy đạt sát mức kW yêu cầu, tuyệt đối không để quá tải.</span>
+          </div>
+          <div class="rule-step-card">
+            <strong style="color:var(--color-accent);font-size:14px;">2. Tối ưu làm mát (4.0đ)</strong>
+            <span style="font-size:12.5px;color:var(--color-subtle-foreground);">Dùng thêm <strong>Blanking Panel 0 kW</strong> lấp kín đủ 22U.</span>
+          </div>
+          <div class="rule-step-card">
+            <strong style="color:var(--color-expo-navy);font-size:14px;">3. Xếp hạng tốc độ (45s)</strong>
+            <span style="font-size:12.5px;color:var(--color-subtle-foreground);">Điểm cao nhất &amp; thời gian nhanh nhất sẽ dẫn đầu Bảng tổng sắp!</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;">
+          <button type="button" id="btn-cancel-register" class="btn-kiosk btn-ghost">Quay lại màn hình chính</button>
+          <button type="button" id="btn-submit-register" class="btn-kiosk btn-submit" style="min-width:250px;min-height:54px;font-size:16px;">
+            NHẬN ĐỀ BÀI &amp; BẮT ĐẦU
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 2: GIANT CENTER TARGET RACK POWER POP-UP (REQ #5)
+         =================================================================== -->
+    <div id="modal-mission" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="mission-heading">
+      <div class="modal-card mission-popup-card">
+        <div id="mission-player-greeting" style="font-size:14px;font-weight:800;color:var(--color-accent);letter-spacing:0.06em;">
+          XIN CHÀO KỸ SƯ!
+        </div>
+        <h2 id="mission-heading" style="font-size:24px;font-weight:800;color:var(--color-expo-navy);margin-top:6px;">
+          CÔNG SUẤT TỦ RACK CỦA BẠN LÀ
+        </h2>
+
+        <div id="mission-target-kw" class="mission-kw-giant tabular">30 kW</div>
+
+        <p id="mission-sub-note" style="font-size:15.5px;color:var(--color-subtle-foreground);max-width:48ch;margin:0 auto 24px;">
+          Hãy lắp thiết bị sao cho tổng công suất tiệm cận mức yêu cầu (không vượt quá) và lấp kín đủ 22U trong 45 giây!
+        </p>
+
+        <button type="button" id="btn-confirm-mission" class="cta-mega-pulse" style="min-height:60px;font-size:18px;padding:0 36px;">
+          <span>BẮT ĐẦU TÍNH GIỜ (45 GIÂY)</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 3: LEADERBOARD & POST-GAME RANKING SCREEN (REQ #3)
+         =================================================================== -->
+    <div id="modal-leaderboard" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <div class="modal-card leaderboard-modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div class="metric-label" style="color:var(--color-primary);">XẾP HẠNG THEO ĐIỂM CAO NHẤT &amp; THỜI GIAN NHANH NHẤT</div>
+            <h2 id="lb-title" style="font-size:25px;font-weight:800;color:var(--color-expo-navy);">
+              BẢNG TỔNG SẮP KỸ SƯ DATA CENTER
+            </h2>
+          </div>
+          <button type="button" id="btn-hold-result" class="btn-kiosk btn-ghost" style="font-size:12.5px;">
+            Giữ màn hình (Tự về màn chính 15s)
+          </button>
+        </div>
+
+        <div id="lb-layout-grid" class="lb-layout">
+          <!-- Left Column: Current Player's Just-Finished Score & Rank -->
+          <div id="lb-my-summary-col" class="lb-my-summary">
+            <span id="lb-my-rank-pill" class="status-pill ok" style="font-size:13px;">XẾP HẠNG CỦA BẠN: #1</span>
+            <div id="lb-my-name" style="font-size:18px;font-weight:800;color:var(--color-expo-navy);margin-top:8px;">Người chơi</div>
+
+            <div id="lb-score-gauge" class="score-gauge">
+              <div class="score-gauge-inner">
+                <span class="metric-label">TỔNG ĐIỂM</span>
+                <span id="lb-my-score" class="tabular" style="font-size:34px;font-weight:800;color:var(--color-primary);line-height:1.05;">10.00</span>
+                <span class="tabular" style="font-size:12px;color:var(--color-muted-foreground);">/ 10.00</span>
+              </div>
+            </div>
+
+            <div id="lb-my-time" class="tabular" style="font-size:15px;font-weight:800;color:var(--color-accent);">Thời gian: 00.0 giây</div>
+            <div id="lb-my-breakdown" class="tabular" style="font-size:12px;color:var(--color-subtle-foreground);margin-top:4px;"></div>
+
+            <div id="lb-my-gift-box" style="margin-top:12px;padding:10px;background:#FFFBEB;border:1.5px dashed #F59E0B;border-radius:8px;">
+              <div class="metric-label" style="justify-content:center;color:#B45309;">MÃ NHẬN QUÀ TẠI QUẦY</div>
+              <div id="lb-my-gift-code" class="tabular" style="font-size:14px;font-weight:800;color:#92400E;margin-top:2px;">VDCIM-0001</div>
+            </div>
+          </div>
+
+          <!-- Right Column: Sorted Leaderboard Table -->
+          <div class="lb-table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Họ và Tên</th>
+                  <th>Số ĐT</th>
+                  <th>Số lần chơi</th>
+                  <th>Điểm (/10)</th>
+                  <th>Thời gian</th>
+                </tr>
+              </thead>
+              <tbody id="lb-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap;">
+          <button type="button" id="btn-lb-home" class="btn-kiosk btn-ghost">
+            Quay lại màn hình chính
+          </button>
+          <div style="display:flex;gap:10px;">
+            <button type="button" id="btn-lb-replay-same" class="btn-kiosk btn-ghost">Chơi lại (Giữ tên cũ)</button>
+            <button type="button" id="btn-lb-new-player" class="btn-kiosk btn-submit">Người chơi mới đăng ký</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 4: EXIT CONFIRMATION DIALOG (REQ #2)
+         =================================================================== -->
+    <div id="modal-exit" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+      <div class="modal-card" style="max-width:460px;text-align:center;">
+        <h2 id="exit-title" style="font-size:22px;font-weight:800;color:var(--color-expo-navy);">Thoát Trò Chơi?</h2>
+        <p id="exit-fallback-msg" style="font-size:14.5px;color:var(--color-subtle-foreground);margin:12px 0 22px;">
+          Bạn có chắc chắn muốn đóng và thoát khỏi trò chơi Cân Bằng Tủ Rack 3D không?
+        </p>
+        <div style="display:flex;justify-content:center;gap:12px;">
+          <button type="button" id="btn-cancel-exit" class="btn-kiosk btn-ghost" style="min-width:130px;">Hủy bỏ</button>
+          <button type="button" id="btn-confirm-exit" class="btn-kiosk btn-exit" style="min-width:150px;background:var(--color-destructive);color:#fff;">Thoát ngay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 5: HIDDEN STAFF ADMIN MODAL (5-Tap on Top-Left Brand Logo)
+         =================================================================== -->
+    <div id="modal-admin" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div class="modal-card" style="max-width:780px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 id="admin-title" style="font-size:21px;font-weight:800;color:var(--color-expo-navy);">Quản Trị Kiosk &amp; Xuất Danh Sách Người Chơi</h2>
+          <button type="button" id="btn-close-admin" class="btn-kiosk btn-ghost" style="min-height:38px;">Đóng</button>
+        </div>
+
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="adm-power-mode">Chế độ Dải Công suất Mục tiêu</label>
+            <select id="adm-power-mode">
+              <option value="exhibition_boost">Triển lãm 5–120 kW (Tự bật AI Cluster ở mốc ≥50kW)</option>
+              <option value="realistic_22u">Chuẩn Half-Rack 22U thực tế (5, 10, 15, 20, 28, 35 kW)</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="adm-fixed-kw">Khóa cố định 1 mức kW (0 = Random)</label>
+            <input type="number" id="adm-fixed-kw" min="0" max="150" step="5" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-duration">Thời gian mỗi lượt (giây — chuẩn: 45)</label>
+            <input type="number" id="adm-duration" min="15" max="180" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-reset-sec">Tự về màn chính từ Bảng tổng sắp (giây)</label>
+            <input type="number" id="adm-reset-sec" min="5" max="120" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-tier-a">Ngưỡng điểm nhận Quà Lớn Hạng A (chuẩn: 8.0)</label>
+            <input type="number" id="adm-tier-a" min="1" max="10" step="0.5" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-max-dup">Giới hạn lắp trùng mỗi mã máy (0 = Không giới hạn)</label>
+            <input type="number" id="adm-max-dup" min="0" max="22" />
+          </div>
+          <div class="admin-field" style="grid-column: span 2;">
+            <label for="adm-timeout-policy">Xử lý khi hết 45s mà tủ đang Quá tải</label>
+            <select id="adm-timeout-policy">
+              <option value="strict_trip">Nghiêm ngặt: Báo quá tải (0 điểm — Xếp cuối bảng)</option>
+              <option value="consolation">Thân thiện: Trừ điểm phạt &amp; cấp mã nhận Quà khuyến khích</option>
+            </select>
+          </div>
+          <div class="admin-field" style="grid-column: span 2;">
+            <label for="adm-gdrive-url">Google Drive Auto-Sync URL (File: GAME-Datacentermaster)</label>
+            <input type="url" id="adm-gdrive-url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+        </div>
+
+        <div id="adm-stats-summary" class="tabular" style="font-size:13px;color:var(--color-primary);font-weight:700;margin-bottom:6px;"></div>
+        <div id="adm-history-list" class="admin-history-box"></div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:16px;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:10px;">
+            <button type="button" id="btn-export-csv" class="btn-kiosk btn-ghost" style="min-height:42px;">Tải file GAME-Datacentermaster.csv</button>
+            <button type="button" id="btn-clear-history" class="btn-kiosk btn-exit" style="min-height:42px;">Xóa bảng xếp hạng</button>
+          </div>
+          <button type="button" id="btn-save-admin" class="btn-kiosk btn-submit" style="min-height:42px;">Lưu cấu hình</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING DRAG GHOST, TOAST & CELEBRATION CANVAS -->
+    <div id="drag-ghost" class="drag-ghost"></div>
+    <div id="kiosk-toast" class="kiosk-toast" role="status" aria-live="polite"></div>
+    <canvas id="celebration-canvas"></canvas>
+  </div>
+
+  <!-- OFFLINE LOCAL SCRIPTS -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/core/storage.js"></script>
+  <script src="./js/core/cloudSync.js"></script>
+  <script src="./js/data/catalog50.js"></script>
+  <script src="./js/core/state.js"></script>
+  <script src="./js/core/rackEngine.js"></script>
+  <script src="./js/core/timer.js"></script>
+  <script src="./js/audio/soundEngine.js"></script>
+  <script src="./js/three/device3DFactory.js"></script>
+  <script src="./js/three/rack3dScene.js"></script>
+  <script src="./js/ui/fxCanvas.js"></script>
+  <script src="./js/ui/dragDrop3D.js"></script>
+  <script src="./js/ui/uiController.js"></script>
+  <script src="./js/ui/adminModal.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

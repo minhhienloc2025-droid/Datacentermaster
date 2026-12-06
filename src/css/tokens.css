@@ -1,0 +1,191 @@
+/* ==========================================================================
+   DATA CENTER MASTER — THREE-LAYER DESIGN TOKENS (SIGN-IN THEME + SARABUN)
+   Synchronized with Sign-In Hero Screen Palette:
+   - Ice-Sky White & Frost Blue Surfaces (#F0F7FF / #FFFFFF / #DCEEFF)
+   - Electric Tech Cobalt & Hologram Cyan (#0066CC / #0284C7 / #00B4D8)
+   - Hero Glossy Crimson Red (#E30613 / #DC2626)
+   - Dark Gunmetal Grey (#2D3748) & Tech Blue for 3D Rack
+   - Unified Typography: Sarabun (Offline Self-Hosted)
+   ========================================================================== */
+
+/* === LAYER 1: PRIMITIVE TOKENS === */
+:root {
+  /* Sign-In Electric Blues & Hologram Cyans */
+  --primitive-blue-950: #091E42;
+  --primitive-blue-900: #0C2D6B;
+  --primitive-blue-800: #15459E;
+  --primitive-blue-700: #0369A1;
+  --primitive-blue-600: #0284C7;
+  --primitive-blue-500: #0EA5E9;
+  --primitive-blue-400: #38BDF8;
+  --primitive-blue-200: #BAE6FD;
+  --primitive-blue-100: #E0F2FE;
+  --primitive-blue-50:  #F0F8FF;
+
+  /* Sign-In Crimson Red (Flag, MASTER 3D Title, Sign-In CTA & Remaining Power Alert) */
+  --primitive-red-700:  #B91C1C;
+  --primitive-red-600:  #DC2626;
+  --primitive-red-550:  #E30613;
+  --primitive-red-500:  #EF4444;
+  --primitive-red-100:  #FEE2E2;
+  --primitive-red-50:   #FEF2F2;
+
+  /* Frost White & Cool Titanium Slate */
+  --primitive-white:    #FFFFFF;
+  --primitive-ice-50:   #F5FAFF;
+  --primitive-ice-100:  #EAF3FC;
+  --primitive-ice-150:  #DCEBFA;
+  --primitive-slate-200:#CBD5E1;
+  --primitive-slate-300:#94A3B8;
+  --primitive-slate-500:#476288;
+  --primitive-slate-700:#2B3A55;
+  --primitive-slate-800:#1E293B;
+
+  /* Status Emerald & Amber */
+  --primitive-emerald-600: #059669;
+  --primitive-emerald-500: #10B981;
+  --primitive-amber-600:   #D97706;
+  --primitive-amber-50:    #FFFBEB;
+
+  /* Unified Sarabun Typography */
+  --primitive-font-sans: 'Sarabun', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --primitive-font-mono: 'Sarabun', 'Segoe UI', system-ui, sans-serif;
+
+  /* Type Scale */
+  --primitive-text-xs:   0.75rem;
+  --primitive-text-sm:   0.875rem;
+  --primitive-text-base: 1rem;
+  --primitive-text-lg:   1.125rem;
+  --primitive-text-xl:   1.375rem;
+  --primitive-text-2xl:  1.75rem;
+  --primitive-text-3xl:  2.25rem;
+  --primitive-text-4xl:  3.25rem;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Touch Targets */
+  --hit-target-min: 44px;
+  --hit-target-kiosk: 48px;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-instant: 90ms;
+  --duration-fast: 160ms;
+  --duration-normal: 240ms;
+
+  /* Z-Index */
+  --z-base: 0;
+  --z-sticky-dock: 20;
+  --z-hud-header: 40;
+  --z-drag-ghost: 150;
+  --z-modal-scrim: 500;
+  --z-celebration: 650;
+}
+
+/* === LAYER 2: SEMANTIC TOKENS (Synchronized to Sign-In Screen) === */
+:root {
+  color-scheme: light;
+
+  --color-background: var(--primitive-ice-100);
+  --color-foreground: var(--primitive-blue-950);
+  --color-surface-void: var(--primitive-ice-150);
+  --color-card: var(--primitive-white);
+  --color-card-elevated: var(--primitive-ice-50);
+  --color-card-hover: var(--primitive-blue-100);
+  --color-card-foreground: var(--primitive-blue-950);
+  --color-muted: var(--primitive-ice-150);
+  --color-muted-foreground: var(--primitive-slate-500);
+  --color-subtle-foreground: var(--primitive-slate-700);
+
+  /* Primary Tech Blue (Matches Sign-In Hologram & DATA CENTER Title) */
+  --color-primary: var(--primitive-blue-600);
+  --color-primary-hover: var(--primitive-blue-700);
+  --color-on-primary: var(--primitive-white);
+
+  /* Hero Glossy Red (Matches Sign-In Button, MASTER Title & Remaining Power Alert) */
+  --color-hero-red: var(--primitive-red-550);
+  --color-hero-red-hover: var(--primitive-red-700);
+
+  /* Highlighted Device kW Color (Vibrant Tech Blue) */
+  --color-kw-highlight: var(--primitive-blue-600);
+  --color-kw-bg: var(--primitive-blue-50);
+  --color-kw-border: #7DD3FC;
+
+  --color-accent: var(--primitive-blue-500);
+  --color-on-accent: var(--primitive-white);
+  --color-expo-navy: var(--primitive-blue-900);
+
+  /* Status States */
+  --color-success: var(--primitive-blue-600);
+  --color-success-bright: var(--primitive-blue-500);
+  --color-success-bg: var(--primitive-blue-50);
+  --color-on-success: var(--primitive-white);
+
+  --color-warning: var(--primitive-amber-600);
+  --color-warning-bg: var(--primitive-amber-50);
+
+  --color-destructive: var(--primitive-red-550);
+  --color-destructive-bright: var(--primitive-red-500);
+  --color-destructive-bg: var(--primitive-red-50);
+  --color-on-destructive: var(--primitive-white);
+
+  /* Category Accents */
+  --cat-ai-gpu: #0284C7;
+  --cat-compute: #2563EB;
+  --cat-storage: #0D9488;
+  --cat-network: #0369A1;
+  --cat-auxiliary: #0EA5E9;
+
+  /* Borders & Shadows */
+  --color-border: #B6D4F2;
+  --color-border-subtle: #D5E7FA;
+  --color-border-hud: #7DD3FC;
+  --color-ring: var(--primitive-blue-600);
+  --color-scrim: rgba(9, 30, 66, 0.58);
+
+  --font-heading: var(--primitive-font-sans);
+  --font-body: var(--primitive-font-sans);
+  --font-mono: var(--primitive-font-mono);
+
+  --shadow-card: 0 3px 12px rgba(12, 45, 107, 0.07);
+  --shadow-elevated: 0 14px 36px rgba(9, 30, 66, 0.18);
+  --shadow-drag: 0 16px 36px rgba(9, 30, 66, 0.24), 0 0 0 2px var(--primitive-blue-500);
+  --glow-primary: 0 6px 20px rgba(2, 132, 199, 0.32);
+  --glow-success: 0 6px 18px rgba(2, 132, 199, 0.28);
+  --glow-danger: 0 6px 22px rgba(227, 6, 19, 0.34);
+}
+
+/* === LAYER 3: COMPONENT TOKENS === */
+:root {
+  --hud-height: 76px;
+  --hud-bg: var(--primitive-white);
+  --device-card-bg: var(--primitive-white);
+  --device-card-border: #D0E4F7;
+  --device-card-radius: 10px;
+  --quick-dock-height: 62px;
+  --btn-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

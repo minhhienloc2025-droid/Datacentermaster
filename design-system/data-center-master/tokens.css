@@ -1,0 +1,238 @@
+/* ==========================================================================
+   DATA CENTER MASTER — THREE-LAYER DESIGN TOKENS
+   Generated with UI/UX Pro Max + Design-System + VDCIM Brand Identity
+   Architecture: Layer 1 (Primitives) -> Layer 2 (Semantic) -> Layer 3 (Components)
+   Target: 32"-55" Full HD / 4K Touch Kiosk (Dark OLED + Tactical HUD + Data-Dense)
+   ========================================================================== */
+
+/* === LAYER 1: PRIMITIVE TOKENS (Raw Values) === */
+:root {
+  /* Brand Colors (VDCIM / Viettel IDC) */
+  --primitive-brand-red-500: #E30613;
+  --primitive-brand-red-400: #F42430;
+  --primitive-brand-red-600: #B8040F;
+  --primitive-brand-blue-600: #003DA5;
+  --primitive-brand-blue-400: #2563EB;
+
+  /* Dark OLED & Slate Neutrals */
+  --primitive-slate-980: #050810;
+  --primitive-slate-950: #070B14;
+  --primitive-slate-900: #0B1120;
+  --primitive-slate-850: #111827;
+  --primitive-slate-800: #192234;
+  --primitive-slate-750: #1E293B;
+  --primitive-slate-700: #293548;
+  --primitive-slate-600: #334155;
+  --primitive-slate-500: #475569;
+  --primitive-slate-400: #94A3B8;
+  --primitive-slate-300: #CBD5E1;
+  --primitive-slate-100: #F1F5F9;
+  --primitive-white: #FFFFFF;
+
+  /* Telemetry & Functional Accents */
+  --primitive-cyan-400: #22D3EE;
+  --primitive-cyan-500: #06B6D4;
+  --primitive-cyan-900: #083344;
+  --primitive-emerald-400: #34D399;
+  --primitive-emerald-500: #10B981;
+  --primitive-emerald-600: #059669;
+  --primitive-emerald-950: #022C22;
+  --primitive-amber-400: #FBBF24;
+  --primitive-amber-500: #F59E0B;
+  --primitive-amber-950: #451A03;
+  --primitive-red-400: #F87171;
+  --primitive-red-500: #EF4444;
+  --primitive-red-600: #DC2626;
+  --primitive-red-950: #450A0A;
+  --primitive-violet-400: #C084FC;
+  --primitive-violet-500: #A855F7;
+  --primitive-orange-500: #F97316;
+
+  /* Typography Families (Offline-first with Vietnamese + Tabular Mono support) */
+  --primitive-font-sans: 'Be Vietnam Pro', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --primitive-font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+  /* Type Scale (Kiosk-calibrated >= 14px metadata, >= 16px body) */
+  --primitive-text-xs: 0.75rem;    /* 12px - rail ticks only */
+  --primitive-text-sm: 0.875rem;   /* 14px - compact chips/badges */
+  --primitive-text-base: 1rem;     /* 16px - standard UI body */
+  --primitive-text-lg: 1.125rem;   /* 18px - card titles / tabs */
+  --primitive-text-xl: 1.375rem;   /* 22px - section headers */
+  --primitive-text-2xl: 1.75rem;   /* 28px - KPI telemetry numbers */
+  --primitive-text-3xl: 2.25rem;   /* 36px - countdown clock / modal title */
+  --primitive-text-4xl: 3.25rem;   /* 52px - attract hero / final score */
+
+  /* Spacing Scale (4px / 8px Dense Console Rhythm — Dial --density: 8) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Touch Ergonomics (Apple HIG 44pt / Material 48dp / Kiosk 52px+) */
+  --hit-target-min: 48px;
+  --hit-target-kiosk: 54px;
+  --hit-target-cta: 64px;
+  --touch-gap-min: 10px;
+
+  /* Radius Scale (Tactical Chamfer-inspired Crisp Corners) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Icon Sizing Tokens */
+  --icon-xs: 16px;
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --icon-lg: 32px;
+  --icon-xl: 44px;
+
+  /* Motion & Physics Tokens (Dial --motion: 6) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --duration-instant: 90ms;    /* Tap press feedback (<100ms HIG rule) */
+  --duration-fast: 160ms;      /* Exit transitions (~65% of enter) */
+  --duration-normal: 240ms;    /* Enter transitions, tab switch, snap */
+  --duration-slow: 420ms;      /* Modal reveal, score gauge fill */
+
+  /* Layered Z-Index Scale */
+  --z-base: 0;
+  --z-rack-mounted: 10;
+  --z-sticky-dock: 20;
+  --z-hud-header: 40;
+  --z-drag-ghost: 100;
+  --z-modal-scrim: 500;
+  --z-modal-dialog: 510;
+  --z-celebration: 600;
+}
+
+/* === LAYER 2: SEMANTIC TOKENS (Purpose Aliases) === */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces & Chrome */
+  --color-background: var(--primitive-slate-900);
+  --color-foreground: var(--primitive-slate-100);
+  --color-surface-void: var(--primitive-slate-980);
+  --color-card: var(--primitive-slate-850);
+  --color-card-elevated: var(--primitive-slate-800);
+  --color-card-hover: var(--primitive-slate-750);
+  --color-card-foreground: var(--primitive-white);
+  --color-muted: var(--primitive-slate-750);
+  --color-muted-foreground: var(--primitive-slate-400);
+  --color-subtle-foreground: var(--primitive-slate-300);
+
+  /* Brand & Primary Actions */
+  --color-primary: var(--primitive-brand-red-500);
+  --color-primary-hover: var(--primitive-brand-red-400);
+  --color-primary-active: var(--primitive-brand-red-600);
+  --color-on-primary: var(--primitive-white);
+
+  --color-secondary: var(--primitive-slate-750);
+  --color-secondary-hover: var(--primitive-slate-700);
+  --color-on-secondary: var(--primitive-slate-100);
+
+  /* Functional Telemetry States (Paired with Icons + Labels) */
+  --color-accent: var(--primitive-cyan-400);         /* Cold-aisle airflow & HUD focus */
+  --color-on-accent: var(--primitive-slate-950);
+
+  --color-success: var(--primitive-emerald-500);     /* Safe power & valid submit CTA */
+  --color-success-bright: var(--primitive-emerald-400);
+  --color-success-bg: rgba(16, 185, 129, 0.14);
+  --color-on-success: var(--primitive-slate-950);
+
+  --color-warning: var(--primitive-amber-400);       /* Optimal 85%-100% power sweet-spot & <15s timer */
+  --color-warning-bg: rgba(251, 191, 36, 0.14);
+  --color-on-warning: var(--primitive-slate-950);
+
+  --color-destructive: var(--primitive-red-500);     /* Overload > P_rack & <5s timer */
+  --color-destructive-bright: var(--primitive-red-400);
+  --color-destructive-bg: rgba(239, 68, 68, 0.18);
+  --color-on-destructive: var(--primitive-white);
+
+  /* 5 Equipment Category Accents */
+  --cat-ai-gpu: var(--primitive-violet-400);
+  --cat-compute: #60A5FA;
+  --cat-storage: var(--primitive-orange-500);
+  --cat-network: var(--primitive-cyan-400);
+  --cat-auxiliary: var(--primitive-emerald-400);
+
+  /* Borders, Dividers & Focus Rings (>= 3:1 non-text contrast) */
+  --color-border: var(--primitive-slate-600);
+  --color-border-subtle: rgba(148, 163, 184, 0.18);
+  --color-border-hud: rgba(34, 211, 238, 0.42);
+  --color-ring: var(--primitive-cyan-400);
+  --color-scrim: rgba(5, 8, 16, 0.84);
+
+  /* Semantic Typography */
+  --font-heading: var(--primitive-font-sans);
+  --font-body: var(--primitive-font-sans);
+  --font-mono: var(--primitive-font-mono);
+
+  /* Elevation & Glows (Restrained OLED Glows) */
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-drag: 0 18px 38px rgba(0, 0, 0, 0.72), 0 0 0 2px var(--primitive-cyan-400);
+  --glow-primary: 0 0 20px rgba(227, 6, 19, 0.45);
+  --glow-success: 0 0 18px rgba(16, 185, 129, 0.4);
+  --glow-danger: 0 0 24px rgba(239, 68, 68, 0.55);
+  --glow-cyan: 0 0 16px rgba(34, 211, 238, 0.32);
+}
+
+/* === LAYER 3: COMPONENT TOKENS === */
+:root {
+  /* Top Telemetry Command Bar */
+  --hud-height: 82px;
+  --hud-bg: var(--primitive-slate-950);
+  --hud-border: var(--color-border-subtle);
+
+  /* 22U Rack Cabinet (Left 40% Panel) */
+  --rack-panel-width: 40%;
+  --rack-frame-bg: #151D2C;
+  --rack-cavity-bg: var(--color-surface-void);
+  --rack-rail-width: 34px;
+  --rack-rail-bg: #1E293B;
+  --rack-slot-border: rgba(148, 163, 184, 0.14);
+  --rack-slot-valid-bg: rgba(16, 185, 129, 0.22);
+  --rack-slot-valid-border: var(--primitive-emerald-400);
+  --rack-slot-invalid-bg: rgba(239, 68, 68, 0.22);
+  --rack-slot-invalid-border: var(--primitive-red-400);
+
+  /* Equipment Catalog Vault (Right 60% Panel) */
+  --catalog-panel-width: 60%;
+  --tab-height: var(--hit-target-kiosk);
+  --device-card-bg: var(--color-card-elevated);
+  --device-card-border: rgba(148, 163, 184, 0.22);
+  --device-card-radius: var(--radius-md);
+  --device-card-padding: var(--space-3);
+  --quick-dock-height: 72px;
+
+  /* Buttons */
+  --btn-radius: var(--radius-md);
+  --btn-font-weight: 700;
+  --btn-disabled-opacity: 0.42;
+}
+
+/* === ACCESSIBILITY: REDUCED MOTION OVERRIDE (WCAG 2.2 / Quick Ref §1 & §7) === */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
